@@ -1,11 +1,12 @@
 # commit-skills
 
-Five skills for Claude Code:
+Six skills for Claude Code:
 
 - **`commit`** — turns a dirty working tree into a clean series of well-described commits. Detects the repo's commit style, groups changes by intent, writes Why-first bodies, surfaces issue links, then stages and commits.
 - **`pr`** — drafts pull-request titles and bodies oriented around what a human reviewer needs: summary, motivation, key changes, risks, and an explicit "where to start reading" section. Adds a small Mermaid diagram (often before/after) when the change has a shape worth seeing. Matches the repo's PR template if present. Never enumerates commits, never mentions tooling.
 - **`address-review`** — works the *other* side of a PR: reads the review comments off the current branch's PR (or ones you paste in), judges each as a defect, suggestion, opinion, or question, fixes what's valid as repo-style commits, and replies in-thread to every actionable comment — citing the fixing commit's short SHA as a bare, auto-linking hash. Pushes back with reasoning instead of caving on wrong suggestions; never silently drops a comment; leaves thread-resolving to the reviewer.
-- **`grind-issues`** — unattended mode for the issue backlog: surveys every open GitHub issue, picks an order, implements them (independent issues in parallel, coupled ones in sequence) and opens a ready-for-review PR per unit of work (stacked only where one change needs another). PRs that fully resolve an issue close it, partial ones only mention it. Issues that can't be implemented meaningfully get a comment; new findings are filed and worked later.
+- **`grind-issues`** — unattended mode for the issue backlog: surveys every open GitHub issue, picks an order, implements them (independent issues in parallel, coupled ones in sequence) and opens a ready-for-review PR per unit of work (stacked only where one change needs another). PRs that fully resolve an issue close it, partial ones only mention it. Issues that can't be implemented meaningfully get a comment; new findings are filed and worked later. Works epics through their sub-issues, answers spikes, runs available review and audit tooling in between, and hands the PRs to `grind-prs` for merging.
+- **`research-and-ideate`** — manual only (`/research-and-ideate <topic>`): researches what the codebase could become, with parallel subagents covering the web, arXiv preprints and papers, competitors, standards and tangential questions, distills the findings with the strongest model available, and files the result as a GitHub backlog: epics (`E0 Name`), issues in them (`E1.3 Name`) linked as sub-issues with user story, use cases and requirements, dependencies, spikes and future-expansion items. Never starts by itself and is never called by another skill.
 - **`grind-prs`** — the PR counterpart: takes every open PR (Dependabot included, release PRs and drafts excluded), resolves conflicts, addresses review findings from humans and bots, pushes, replies, then arms auto-merge or merges — one PR at a time, never cascading conflict resolution through a stack.
 
 Built and validated with [`skill-creator`](https://github.com/anthropics/claude-code/tree/main/plugins/skill-creator).
@@ -26,6 +27,9 @@ commit-skills/
 ├── grind-issues/
 │   ├── SKILL.md
 │   └── references/   # unattended-work rules, issue linking (close vs. mention)
+├── research-and-ideate/
+│   ├── SKILL.md
+│   └── references/   # research fan-out and distillation, backlog structure and linking
 ├── grind-prs/
 │   ├── SKILL.md
 │   └── references/   # unattended-work rules, merge order, stacks, conflicts
@@ -108,9 +112,10 @@ The skills auto-trigger on natural-language requests. Examples:
 | "grind through all the open issues, I'm out for the afternoon" | `grind-issues` |
 | "implement every open ticket, one PR each, skip what makes no sense" | `grind-issues` |
 | "get all the open PRs merged while I'm away" | `grind-prs` |
+| `/research-and-ideate streaming parsers for genomic file formats` | `research-and-ideate` (only this way) |
 | "work off the PR queue: fix conflicts and review comments, then merge" | `grind-prs` |
 
-The skills also respond to slash commands: `/commit`, `/pr`, `/address-review`, `/grind-issues`, and `/grind-prs`.
+The skills also respond to slash commands: `/commit`, `/pr`, `/address-review`, `/grind-issues`, and `/grind-prs`. `research-and-ideate` responds to its slash command only.
 
 ## How they work, briefly
 
@@ -122,6 +127,22 @@ The three single-step skills follow the same shape:
 4. **Confirm, then execute.** The `commit` skill stages and commits per group. The `pr` skill emits the title + body as text and optionally runs `gh pr create`. The `address-review` skill shows a plan, then (on your go-ahead) pushes and posts in-thread replies citing the fix SHAs—push first, so the bare SHA auto-links.
 
 The two `grind-*` skills sit on top of these and drop step 4: invoking them *is* the go-ahead. They run unattended, use `commit`, `pr` and `address-review` for the individual steps when those are installed, open PRs ready for review, keep a ledger of the decisions they made and the questions only you can answer, bound their CPU, memory and disk use, and clean up worktrees and background work. Ideas you drop in while they run are filed as issues and picked up in queue order. Merges always happen in the top-level session, never in a subagent.
+
+### From idea to merged code
+
+The skills chain up. You start the first two links; the rest follows on its own:
+
+```
+/research-and-ideate <topic>      you: research, then a backlog of epics and issues
+        ↓
+/grind-issues                     you: implement the backlog, one PR per unit of work
+        ↓ uses
+   commit → pr                    per change
+        ↓ hands over to
+   grind-prs → address-review     conflicts, review findings, merge, one PR at a time
+```
+
+`research-and-ideate` is deliberately not part of any automatic chain: it is expensive and creates many public issues, so it only runs when you type its name. It files the backlog and stops; it never starts `grind-issues`.
 
 Each skill has a `references/` directory with the details:
 
@@ -138,6 +159,8 @@ Each skill has a `references/` directory with the details:
 - `address-review/references/triage.md` — the comment taxonomy and a reply cookbook
 - `grind-issues/references/issue-linking.md` — closing vs. mentioning an issue, linked branches, the closing-keyword traps
 - `grind-prs/references/merging.md` — which PRs are in scope, merge order, last-moment conflict resolution, stacked PRs, dependency bots
+- `research-and-ideate/references/research.md` — research threads, briefing subagents, web and arXiv search, reading papers, distillation
+- `research-and-ideate/references/backlog.md` — epic and issue numbering, spikes and future items, labels, body templates, sub-issue and dependency links
 - `grind-*/references/grinding.md` — the shared rules for unattended work (same file in both skills)
 
 ## Re-running the evals
@@ -152,7 +175,7 @@ bash fixtures/commit/mixed-changes.sh /tmp/eval-repo
 
 The `address-review` fixtures build a branch whose code contains the exact issues a reviewer would flag; the review comments themselves are supplied in the eval prompt (the skill's "user-provided comments" path), so the evals stay hermetic and don't need a live GitHub PR. The live `gh` fetch-and-reply path is therefore exercised by hand, not by the eval harness.
 
-The `grind-*` skills only ship `evals/trigger-eval.json` (does the skill trigger on the right requests). Their behavior needs a live GitHub repo with real issues and PRs, so it is checked by hand, not by fixtures.
+`research-and-ideate` has no evals: it can't be triggered by phrasing, and its behavior needs live web access and a GitHub repo. The `grind-*` skills only ship `evals/trigger-eval.json` (does the skill trigger on the right requests). Their behavior needs a live GitHub repo with real issues and PRs, so it is checked by hand, not by fixtures.
 
 The evals themselves use `skill-creator`'s eval harness; see that plugin's documentation.
 

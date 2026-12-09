@@ -3,7 +3,7 @@ name: grind-prs
 description: >-
   Use this skill when the user wants the open pull requests of a repo driven to merge unattended: "grind the PRs", "grind through the open pull requests", "get all open PRs merged", "work off the PR queue while I'm away", "land everything that's open", "clean up the open PRs", or "/grind-prs". It surveys all open PRs (Dependabot included; release PRs such as release-plz, drafts and unpushable forks excluded), picks a merge order, and finishes one PR at a time: resolve merge conflicts, address review findings from humans and bots, commit, push, reply in the threads, then arm auto-merge or merge. Conflicts are resolved only on the PR about to merge, never cascaded through a stack. All merges go through the top-level session. It runs without asking, records decisions and open questions, bounds CPU, memory and disk use, and cleans up worktrees and stuck background work. Use it for the whole PR queue, not for one PR's review comments (address-review) or for opening a PR (pr).
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # grind-prs
@@ -45,6 +45,7 @@ Read `references/grinding.md` first. It holds the rules for unattended work that
 - **A PR that shouldn't merge** (superseded, breaks something, contradicts another PR) stays open with a comment that says so, and goes into the open questions. Never close someone else's PR.
 - **Two PRs that contradict each other:** merge neither blindly. Merge the one the repo's direction clearly favors if there is one, comment on the other; otherwise leave both and ask.
 - **Waiting is cheap, guessing is not.** While one PR waits on CI or a bot, prepare the next (read it, read its reviews), but don't push to it or merge it out of order when the two overlap.
+- **No research detours.** Skills that are run by the user only, such as `research-and-ideate`, are never started from here. A PR that needs more thought than a review round goes into the open questions.
 - **Subagents may fix, never merge.** A subagent can resolve a conflict or address a review on one PR with a complete brief (PR number, base, conventions, resource caps, attribution rules). Merging, ordering and the ledger stay in the top-level session, so attribution settings are honored.
 
 ## Reference files
