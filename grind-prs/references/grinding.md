@@ -45,7 +45,7 @@ Builds and test suites eat CPU, memory and disk, and the machine is shared with 
 
 - **Measure first.** `nproc`, `free -m`, `uptime`, `df -h` on the repo and the temp filesystem: before fanning out, and again at every item boundary.
 - **Cap every heavy command**: a job limit (`-j N`, `CARGO_BUILD_JOBS`, `--test-threads`, `--maxWorkers`, …), `nice`, and a `timeout`. An unbounded build is a bug in the brief.
-- **One heavy build at a time.** Parallelize reading, planning and small edits; serialize compilation and full test runs. Start with two or three subagents at most.
+- **Heavy builds share one budget.** Parallelize reading, planning and editing freely; compilation and full test runs are what exhaust a machine. Run them side by side only when the job caps of all of them together stay within the core count and memory clearly allows it; otherwise queue them, one at a time. Start with two or three subagents at most.
 - **Back off when it gets tight.** Load above the core count, little free memory, swap in use, or a filesystem above roughly 90%: reduce parallelism (down to one), and clean before continuing.
 - **Clean as you go.** Remove temp files and tempdirs per item. For large build trees, clean between items when it pays (`cargo clean`, removing a worktree's `target/` or `node_modules/`); a dozen worktrees with a full `target/` each will fill a disk.
 
