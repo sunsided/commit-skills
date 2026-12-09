@@ -2,7 +2,7 @@
 name: pr
 description: Use whenever the user wants to open a pull request, draft a PR description, or says anything like "open a PR", "write a PR description", "create a pull request", "draft the PR body", or "/pr". Analyzes the diff between the current branch and its base, detects the repository's PR template if present, and produces a reviewer-oriented title plus body that explains *what the change does and why*—not a commit-by-commit log. Includes review instructions that guide a human through the change in the order they should read it. Defaults to emitting the text for the user to paste; offers to invoke `gh pr create` if the user wants. Trigger on any phrasing that involves describing or opening a PR, even if the user doesn't say "skill".
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # pr
@@ -43,9 +43,12 @@ The body answers, in roughly this order:
 2. **Why now.** One or two sentences on the motivation. The trigger: a user-reported bug, a compliance requirement, a perf regression, a new product surface. Link the issue here.
 3. **Key changes.** A short bulleted list of the *load-bearing* changes, not every file. Three to seven bullets is the sweet spot. A bullet should be a noun phrase a reviewer can use as a heading when navigating the diff.
 4. **Risks / notes.** Anything a reviewer should weigh: behavioral changes for existing callers, backward-compatibility concerns, performance implications, feature flags, migration sequencing. Skip the section if nothing here applies.
-5. **Review instructions.** The most underused and highest-leverage section. A short prose paragraph that tells the reviewer *how to read the change*: where to start, what to inspect next, and what to be careful about. See `references/review-guidance.md`.
+5. **A diagram, when the change has a shape.** If the PR changes an interaction, a lifecycle, a data model or a structure, a small Mermaid diagram showing what is different now (often as before/after) lets the reviewer grasp it before reading the diff. It sits under the paragraph it illustrates, not in a section of its own. Most PRs need none; a PR that benefits gets one, or one before/after pair. Pick the type that matches the change (sequence, state, ER, class) rather than defaulting to a flowchart: GitHub scales diagrams to the full body width, so a narrow top-down flowchart becomes a screen-high block that breaks the reading flow. Keep diagrams wide and small (`LR`), and collapse non-essential ones in `<details>`. See `references/diagrams.md`.
+6. **Review instructions.** The most underused and highest-leverage section. A short prose paragraph that tells the reviewer *how to read the change*: where to start, what to inspect next, and what to be careful about. See `references/review-guidance.md`.
 
 Optional sections (only if the template asks, or the change genuinely needs them): screenshots, deployment notes, follow-ups.
+
+The diagram is drafted together with the body (work-order step 6) and shown to the user with it, as Mermaid source.
 
 ## What stays out
 
@@ -54,6 +57,7 @@ Optional sections (only if the template asks, or the change genuinely needs them
 - No apologies or hedges ("sorry, this is a big one"). State scale neutrally if you need to ("Touches 14 files; most are mechanical call-site updates for the new signature.").
 - No forward-looking promises ("will follow up with cleanup"). Either file an issue and link to it, or omit.
 - No re-statement of every diff hunk in prose. Trust the diff.
+- No decorative diagrams, no tall top-down flowcharts, and no inline `<svg>` or `data:` image URIs: GitHub strips both, leaving a hole in the body. A diagram must show something the prose can't say as quickly.
 - No hard line wraps in the body. GitHub renders Markdown with soft wrapping, so hard-wrapping prose to a fixed column (72/80/etc.) inserts visible mid-sentence breaks that look ragged on the rendered PR. Write each paragraph as a single unbroken line and one bullet per line; let GitHub reflow. Only break lines where the break is semantic—between list items, before a heading, between paragraphs.
 
 ## Title
@@ -118,4 +122,5 @@ On a pick: create the branch from the current state (`git switch -c <branch>`; i
 - `references/body-structure.md` — section-by-section templates with worked examples.
 - `references/review-guidance.md` — how to write the "review instructions" section.
 - `references/pr-templates.md` — handling repo `pull_request_template.md` files.
+- `references/diagrams.md` — when a Mermaid diagram helps, which type fits which change, keeping diagrams short on the page, before/after layouts, GitHub's rendering limits, why inline SVG doesn't work.
 - `references/branching.md` — detect the repo's branch naming; default to `feature/<slug>`.

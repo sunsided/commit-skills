@@ -3,7 +3,7 @@
 Five skills for Claude Code:
 
 - **`commit`** — turns a dirty working tree into a clean series of well-described commits. Detects the repo's commit style, groups changes by intent, writes Why-first bodies, surfaces issue links, then stages and commits.
-- **`pr`** — drafts pull-request titles and bodies oriented around what a human reviewer needs: summary, motivation, key changes, risks, and an explicit "where to start reading" section. Matches the repo's PR template if present. Never enumerates commits, never mentions tooling.
+- **`pr`** — drafts pull-request titles and bodies oriented around what a human reviewer needs: summary, motivation, key changes, risks, and an explicit "where to start reading" section. Adds a small Mermaid diagram (often before/after) when the change has a shape worth seeing. Matches the repo's PR template if present. Never enumerates commits, never mentions tooling.
 - **`address-review`** — works the *other* side of a PR: reads the review comments off the current branch's PR (or ones you paste in), judges each as a defect, suggestion, opinion, or question, fixes what's valid as repo-style commits, and replies in-thread to every actionable comment — citing the fixing commit's short SHA as a bare, auto-linking hash. Pushes back with reasoning instead of caving on wrong suggestions; never silently drops a comment; leaves thread-resolving to the reviewer.
 - **`grind-issues`** — unattended mode for the issue backlog: surveys every open GitHub issue, picks an order, implements them one by one and opens a ready-for-review PR per unit of work (stacked only where one change needs another). PRs that fully resolve an issue close it, partial ones only mention it. Issues that can't be implemented meaningfully get a comment; new findings are filed and worked later.
 - **`grind-prs`** — the PR counterpart: takes every open PR (Dependabot included, release PRs and drafts excluded), resolves conflicts, addresses review findings from humans and bots, pushes, replies, then arms auto-merge or merges — one PR at a time, never cascading conflict resolution through a stack.
@@ -124,6 +124,7 @@ Each skill has a `references/` directory with the details:
 - `pr/references/body-structure.md` — PR body templates by change type
 - `pr/references/review-guidance.md` — writing the "review notes" section
 - `pr/references/pr-templates.md` — matching `.github/pull_request_template.md`
+- `pr/references/diagrams.md` — Mermaid diagrams in the PR body: when, which type, before/after, keeping them short
 - `address-review/references/github-api.md` — fetching the three comment surfaces and replying in-thread
 - `address-review/references/triage.md` — the comment taxonomy and a reply cookbook
 - `grind-issues/references/issue-linking.md` — closing vs. mentioning an issue, linked branches, the closing-keyword traps
