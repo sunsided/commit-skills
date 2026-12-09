@@ -51,6 +51,36 @@ tasks:
       - echo "packaged {{.DIST}}/{{.SKILL}}.skill"
     silent: true
 
+  install:
+    desc: Symlink each skill into ~/.claude/skills
+    cmds:
+      - mkdir -p "$HOME/.claude/skills"
+      - for: { var: SKILLS }
+        cmd: |
+          dest="$HOME/.claude/skills/{{.ITEM}}"
+          # Never replace a real directory or file; only (re)point symlinks.
+          if [ -e "$dest" ] && [ ! -L "$dest" ]; then
+            echo "$dest exists and is not a symlink, skipping" >&2; exit 1
+          fi
+          ln -sfn "{{.ROOT_DIR}}/{{.ITEM}}" "$dest"
+          echo "linked $dest"
+    silent: true
+
+  uninstall:
+    desc: Remove the skill symlinks from ~/.claude/skills
+    cmds:
+      - for: { var: SKILLS }
+        cmd: |
+          dest="$HOME/.claude/skills/{{.ITEM}}"
+          # Only remove links that point into this repo; leave anything else alone.
+          if [ -L "$dest" ] && [ "$(readlink "$dest")" = "{{.ROOT_DIR}}/{{.ITEM}}" ]; then
+            rm "$dest"
+            echo "removed $dest"
+          elif [ -e "$dest" ] || [ -L "$dest" ]; then
+            echo "$dest is not a link to this repo, left alone" >&2
+          fi
+    silent: true
+
   clean:
     desc: Remove packaged skills
     cmds:
