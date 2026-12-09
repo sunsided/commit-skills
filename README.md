@@ -30,7 +30,8 @@ commit-skills/
 │   ├── SKILL.md
 │   └── references/   # unattended-work rules, merge order, stacks, conflicts
 ├── fixtures/         # reproducible git-repo scenarios used by evals
-└── Taskfile.dist.yaml # install, uninstall, build, clean
+├── .github/workflows/release.yml  # on tag: package, attest, publish a release
+└── Taskfile.dist.yaml # install, uninstall, build, versions, clean
 ```
 
 The `*-workspace/` directories (`commit-workspace/`, `pr-workspace/`, `address-review-workspace/`) hold per-iteration eval results; they're not part of the installed skill.
@@ -57,6 +58,8 @@ Restart Claude Code (or run `/reload-plugins` if loaded via plugin) to pick them
 
 ### Option B — install the packaged `.skill` files
 
+Download them from the [latest release](https://github.com/sunsided/commit-skills/releases/latest), or build them yourself:
+
 ```bash
 task build        # writes dist/<name>.skill for every skill
 task clean        # removes dist/
@@ -65,6 +68,12 @@ task clean        # removes dist/
 Needs `zip` and [`yq`](https://github.com/mikefarah/yq). The build fails if a `SKILL.md` has invalid frontmatter or a description longer than 1024 characters, the limit Claude enforces on upload. Eval and benchmark data stay out of the bundles.
 
 Use the resulting `.skill` files via the Claude Code skill installer (`/plugin install` or drag-and-drop in the UI, depending on your version).
+
+Release bundles carry a build provenance attestation. To check that a download was built by this repository's release workflow:
+
+```bash
+gh attestation verify commit.skill --repo sunsided/commit-skills
+```
 
 ### Option C — copy into a project's `.claude/skills/`
 
@@ -146,6 +155,16 @@ The `address-review` fixtures build a branch whose code contains the exact issue
 The `grind-*` skills only ship `evals/trigger-eval.json` (does the skill trigger on the right requests). Their behavior needs a live GitHub repo with real issues and PRs, so it is checked by hand, not by fixtures.
 
 The evals themselves use `skill-creator`'s eval harness; see that plugin's documentation.
+
+## Versions and releases
+
+Each skill has its own version in its `SKILL.md` frontmatter (`metadata.version`, `MAJOR.MINOR.PATCH`); bump it when that skill's behavior changes. `task versions` lists them, and `task build` fails on a missing or malformed one.
+
+The repository is released as a whole. Pushing a tag `v*` runs `.github/workflows/release.yml`, which packages every skill with `task build`, attests the bundles, and publishes a GitHub Release with the `.skill` files attached and the per-skill versions in its notes:
+
+```bash
+git tag v1.2.0 && git push origin v1.2.0
+```
 
 ## What's intentionally not in the skills
 

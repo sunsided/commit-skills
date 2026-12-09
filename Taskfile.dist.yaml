@@ -40,6 +40,12 @@ tasks:
         if [ "$len" -eq 0 ] || [ "$len" -gt 1024 ]; then
           echo "{{.SKILL}}/SKILL.md: description is $len chars, must be 1-1024" >&2; exit 1
         fi
+      # Each skill carries its own version; a release lists them, so it must be a plain semver.
+      - |
+        ver=$(yq --front-matter=extract '.metadata.version' {{.SKILL}}/SKILL.md) || exit 1
+        if ! printf '%s' "$ver" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+          echo "{{.SKILL}}/SKILL.md: metadata.version is '$ver', must be MAJOR.MINOR.PATCH" >&2; exit 1
+        fi
       # zip appends to an existing archive, so start fresh to drop removed files.
       - rm -f {{.DIST}}/{{.SKILL}}.skill
       # Same layout as skill-creator's package_skill.py: skill folder at the archive root,
@@ -49,6 +55,15 @@ tasks:
         -x '{{.SKILL}}/evals/*' '{{.SKILL}}/benchmark.*'
         '*/__pycache__/*' '*.pyc' '*.DS_Store'
       - echo "packaged {{.DIST}}/{{.SKILL}}.skill"
+    silent: true
+
+  versions:
+    desc: List each skill with its metadata.version, as a Markdown table
+    cmds:
+      - echo '| Skill | Version |'
+      - echo '|---|---|'
+      - for: { var: SKILLS }
+        cmd: echo "| \`{{.ITEM}}\` | $(yq --front-matter=extract '.metadata.version' {{.ITEM}}/SKILL.md) |"
     silent: true
 
   install:
