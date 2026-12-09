@@ -29,7 +29,8 @@ commit-skills/
 ├── grind-prs/
 │   ├── SKILL.md
 │   └── references/   # unattended-work rules, merge order, stacks, conflicts
-└── fixtures/         # reproducible git-repo scenarios used by evals
+├── fixtures/         # reproducible git-repo scenarios used by evals
+└── Taskfile.dist.yaml # install, uninstall, build, clean
 ```
 
 The `*-workspace/` directories (`commit-workspace/`, `pr-workspace/`, `address-review-workspace/`) hold per-iteration eval results; they're not part of the installed skill.
@@ -39,12 +40,17 @@ The `*-workspace/` directories (`commit-workspace/`, `pr-workspace/`, `address-r
 ### Option A — symlink into the personal skills dir (recommended for local use)
 
 ```bash
+task install      # links every skill into ~/.claude/skills
+task uninstall    # removes those links again
+```
+
+`task install` is safe to re-run and picks up new skills automatically; it refuses to replace a real file or directory. `task uninstall` only removes links that point into this checkout. Both need [go-task](https://taskfile.dev).
+
+Without go-task, link by hand, once per skill:
+
+```bash
 mkdir -p ~/.claude/skills
-ln -s "$(pwd)/commit"         ~/.claude/skills/commit
-ln -s "$(pwd)/pr"             ~/.claude/skills/pr
-ln -s "$(pwd)/address-review" ~/.claude/skills/address-review
-ln -s "$(pwd)/grind-issues"   ~/.claude/skills/grind-issues
-ln -s "$(pwd)/grind-prs"      ~/.claude/skills/grind-prs
+ln -s "$(pwd)/commit" ~/.claude/skills/commit
 ```
 
 Restart Claude Code (or run `/reload-plugins` if loaded via plugin) to pick them up.
@@ -52,15 +58,11 @@ Restart Claude Code (or run `/reload-plugins` if loaded via plugin) to pick them
 ### Option B — install the packaged `.skill` files
 
 ```bash
-cd commit-skills
-python3 -m scripts.package_skill commit          # produces commit.skill
-python3 -m scripts.package_skill pr              # produces pr.skill
-python3 -m scripts.package_skill address-review  # produces address-review.skill
-python3 -m scripts.package_skill grind-issues    # produces grind-issues.skill
-python3 -m scripts.package_skill grind-prs       # produces grind-prs.skill
+task build        # writes dist/<name>.skill for every skill
+task clean        # removes dist/
 ```
 
-The packaging script lives in the `skill-creator` plugin (`~/.claude/plugins/.../skill-creator/scripts/`). Adjust the invocation to your local path.
+Needs `zip` and [`yq`](https://github.com/mikefarah/yq). The build fails if a `SKILL.md` has invalid frontmatter or a description longer than 1024 characters, the limit Claude enforces on upload. Eval and benchmark data stay out of the bundles.
 
 Use the resulting `.skill` files via the Claude Code skill installer (`/plugin install` or drag-and-drop in the UI, depending on your version).
 
@@ -118,15 +120,19 @@ Each skill has a `references/` directory with the details:
 - `commit/references/splitting.md` — when to split, when to keep together
 - `commit/references/issue-links.md` — where to look for ticket IDs
 - `commit/references/messages.md` — subject + body templates (Why-first)
+- `commit/references/branching.md` — branch naming: the repo's pattern, else `feature/<slug>` (same file in `pr/`)
 - `pr/references/body-structure.md` — PR body templates by change type
 - `pr/references/review-guidance.md` — writing the "review notes" section
 - `pr/references/pr-templates.md` — matching `.github/pull_request_template.md`
 - `address-review/references/github-api.md` — fetching the three comment surfaces and replying in-thread
 - `address-review/references/triage.md` — the comment taxonomy and a reply cookbook
+- `grind-issues/references/issue-linking.md` — closing vs. mentioning an issue, linked branches, the closing-keyword traps
+- `grind-prs/references/merging.md` — which PRs are in scope, merge order, last-moment conflict resolution, stacked PRs, dependency bots
+- `grind-*/references/grinding.md` — the shared rules for unattended work (same file in both skills)
 
 ## Re-running the evals
 
-Each skill has `evals/evals.json` and a set of `fixtures/` shell scripts. The fixtures set up reproducible git repos with realistic working-tree states (mixed changes, coupled tooling, ticket-prefixed history, feature branch with template, etc.).
+`commit`, `pr` and `address-review` each have `evals/evals.json` and a set of `fixtures/` shell scripts. The fixtures set up reproducible git repos with realistic working-tree states (mixed changes, coupled tooling, ticket-prefixed history, feature branch with template, etc.).
 
 To regenerate a fixture into a target directory:
 
@@ -136,6 +142,8 @@ bash fixtures/commit/mixed-changes.sh /tmp/eval-repo
 
 The `address-review` fixtures build a branch whose code contains the exact issues a reviewer would flag; the review comments themselves are supplied in the eval prompt (the skill's "user-provided comments" path), so the evals stay hermetic and don't need a live GitHub PR. The live `gh` fetch-and-reply path is therefore exercised by hand, not by the eval harness.
 
+The `grind-*` skills only ship `evals/trigger-eval.json` (does the skill trigger on the right requests). Their behavior needs a live GitHub repo with real issues and PRs, so it is checked by hand, not by fixtures.
+
 The evals themselves use `skill-creator`'s eval harness; see that plugin's documentation.
 
 ## What's intentionally not in the skills
@@ -144,6 +152,8 @@ The evals themselves use `skill-creator`'s eval harness; see that plugin's docum
 - **No commit list in PRs.** The reviewer sees commits on the "Files changed" tab; restating them in the body wastes their attention.
 - **No verification chatter in PRs.** "Verified by running `cargo test`" belongs in CI, not the PR body.
 - **No backticked SHAs in review replies.** `address-review` writes the fixing commit hash bare (`Fixed in 4f2a1c8`), because GitHub only auto-links an unwrapped hex SHA. It also never auto-resolves a reviewer's thread, and never makes a change it disagrees with just to close one.
+
+- **No going around the repo's rules while grinding.** The `grind-*` skills never merge with `--admin`, never bypass branch protection or required reviews, never dismiss a review or resolve a reviewer's thread, never touch release PRs, and never close someone else's PR. What they can't finish ends up in the open questions.
 
 ## License
 
