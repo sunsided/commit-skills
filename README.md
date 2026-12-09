@@ -157,4 +157,4 @@ The evals themselves use `skill-creator`'s eval harness; see that plugin's docum
 
 ## License
 
-MIT. See `LICENSE`.
+[EUPL-1.2](https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12). See `LICENSE`.
