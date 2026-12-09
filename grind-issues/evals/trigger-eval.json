@@ -1,5 +1,6 @@
 [
   {"query": "/grind-issues", "should_trigger": true},
+  {"query": "grind issues 5-12 while i'm at lunch, merge as you go", "should_trigger": true},
   {"query": "grind through all the open issues in this repo, i'm out for the afternoon", "should_trigger": true},
   {"query": "work off the whole github backlog one issue at a time and open a PR for each, don't wait for me", "should_trigger": true},
   {"query": "implement every open ticket in the tracker. skip the ones that make no sense and leave a comment why", "should_trigger": true},

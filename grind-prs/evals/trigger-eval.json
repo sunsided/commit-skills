@@ -1,5 +1,6 @@
 [
   {"query": "/grind-prs", "should_trigger": true},
+  {"query": "grind PRs 3-5 and 7-10, get them merged, leave the rest alone", "should_trigger": true},
   {"query": "grind through the open PRs and get them merged, i'm away until tonight", "should_trigger": true},
   {"query": "land everything that's open in this repo: fix conflicts, deal with the copilot comments, merge. skip the release-plz one", "should_trigger": true},
   {"query": "work off the pull request queue one by one — resolve review findings, push, reply, set auto-merge, next", "should_trigger": true},

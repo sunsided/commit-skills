@@ -1,14 +1,14 @@
 ---
 name: grind-prs
 description: >-
-  Use this skill when the user wants the open pull requests of a repo driven to merge unattended: "grind the PRs", "grind through the open pull requests", "get all open PRs merged", "work off the PR queue while I'm away", "land everything that's open", "clean up the open PRs", or "/grind-prs". It surveys all open PRs (Dependabot included; release PRs such as release-plz, drafts and unpushable forks excluded), picks a merge order, and finishes one PR at a time: resolve merge conflicts, address review findings from humans and bots, commit, push, reply in the threads, then arm auto-merge or merge. Conflicts are resolved only on the PR about to merge, never cascaded through a stack. All merges go through the top-level session. It runs without asking, records decisions and open questions, bounds CPU, memory and disk use, and cleans up worktrees and stuck background work. Use it for the whole PR queue, not for one PR's review comments (address-review) or for opening a PR (pr).
+  Use this skill when the user wants the open pull requests of a repo driven to merge unattended: "grind the PRs", "grind through the open pull requests", "get all open PRs merged", "work off the PR queue while I'm away", "land everything that's open", "clean up the open PRs", or "/grind-prs". It surveys all open PRs, or only the PRs or ranges the user names, e.g. "PRs 3-5 and 7-10" (Dependabot included; release PRs such as release-plz, drafts and unpushable forks excluded), picks a merge order, and finishes one PR at a time: resolve merge conflicts, address review findings from humans and bots, commit, push, reply in the threads, then arm auto-merge or merge. Conflicts are resolved only on the PR about to merge, never cascaded through a stack. All merges go through the top-level session. It runs without asking, records decisions and open questions, bounds resource use, and cleans up after itself. Use it for the whole PR queue, not for one PR's review comments (address-review) or for opening a PR (pr).
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # grind-prs
 
-Drives the open PR queue to merge while the user is away. The deliverable is **an empty, or explained, PR list**: every PR is merged, armed for auto-merge, or carries a reason why it is still open.
+Drives the open PR queue, or the part of it the user names, to merge while the user is away. The deliverable is **an empty, or explained, PR list**: every PR is merged, armed for auto-merge, or carries a reason why it is still open.
 
 Read `references/grinding.md` first. It holds the rules for unattended work that this skill shares with `grind-issues`: deciding without asking, the decisions and open-questions ledger, treating user input as a stack, following the repo's conventions, resource bounds, the watchdog, worktree cleanup, and the hard limits.
 
@@ -22,7 +22,7 @@ Read `references/grinding.md` first. It holds the rules for unattended work that
    - Repo rules: `CONTRIBUTING.md`, `CLAUDE.md` / `AGENTS.md`, CI workflows, the merge settings (allowed methods, auto-merge, required checks and approvals).
    - PRs: `gh pr list --state open --limit 200 --json number,title,author,headRefName,baseRefName,isDraft,isCrossRepository,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,labels,updatedAt`.
 
-2. **Scope.** Leave out release PRs (release-plz, release-please, changesets, `release/*`, …), drafts, and PRs whose branch you can't push to. Keep Dependabot and other dependency bots in. Recognition patterns are in `references/merging.md`. List what you left out in the ledger.
+2. **Scope.** If the user named PRs or ranges ("PRs 3-5 and 7-10", "#12 and #15"), the queue is exactly those, ranges inclusive, and not every open PR; numbers in a range that are issues or closed PRs are passed over, and the re-list at the end checks the selection only. A PR outside the selection is touched only as far as a selected one needs it (a stack parent that must merge first), with a note in the ledger. Within the queue: leave out release PRs (release-plz, release-please, changesets, `release/*`, …), drafts, and PRs whose branch you can't push to. Keep Dependabot and other dependency bots in. Recognition patterns are in `references/merging.md`. List what you left out in the ledger.
 
 3. **Order the queue.** Yours to choose: stack bottoms first, ready-to-merge PRs first, dependency bumps early, overlapping PRs in a deliberate sequence, big ones last. Say the order and the reasoning in a few lines, then start.
 
