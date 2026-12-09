@@ -1,0 +1,22 @@
+[
+  {"query": "/grind-issues", "should_trigger": true},
+  {"query": "grind through all the open issues in this repo, i'm out for the afternoon", "should_trigger": true},
+  {"query": "work off the whole github backlog one issue at a time and open a PR for each, don't wait for me", "should_trigger": true},
+  {"query": "implement every open ticket in the tracker. skip the ones that make no sense and leave a comment why", "should_trigger": true},
+  {"query": "i want the issue list empty by tomorrow morning — just keep going until everything is implemented, stack PRs where one depends on another", "should_trigger": true},
+  {"query": "go through the open issues and resolve them all, file new issues for anything you stumble over and do those afterwards", "should_trigger": true},
+  {"query": "clear out the issue tracker for me while i'm in meetings, PRs ready for review please", "should_trigger": true},
+  {"query": "there are about 30 open issues here. take them all, pick whatever order is best, one PR each with the issue linked for closing", "should_trigger": true},
+  {"query": "keep grinding the backlog, i'll check in tonight", "should_trigger": true},
+  {"query": "autonomously burn down the open github issues of this crate", "should_trigger": true},
+  {"query": "fix issue #42, the token refresh race", "should_trigger": false},
+  {"query": "list the open issues labelled bug and tell me which is the oldest", "should_trigger": false},
+  {"query": "get all the open PRs merged, resolve the review comments and conflicts on the way", "should_trigger": false},
+  {"query": "file an issue for the flaky calendar test, with repro steps", "should_trigger": false},
+  {"query": "open a PR for my branch and link it to #17", "should_trigger": false},
+  {"query": "fix the review comments on my PR", "should_trigger": false},
+  {"query": "triage the open issues: just add labels and priorities, no code changes", "should_trigger": false},
+  {"query": "close all issues older than a year with a stale comment", "should_trigger": false},
+  {"query": "summarize what the open issues are about so i can plan the next sprint", "should_trigger": false},
+  {"query": "commit what i have and write a good message", "should_trigger": false}
+]

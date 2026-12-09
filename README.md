@@ -1,10 +1,12 @@
 # commit-skills
 
-Three skills for Claude Code:
+Five skills for Claude Code:
 
 - **`commit`** — turns a dirty working tree into a clean series of well-described commits. Detects the repo's commit style, groups changes by intent, writes Why-first bodies, surfaces issue links, then stages and commits.
 - **`pr`** — drafts pull-request titles and bodies oriented around what a human reviewer needs: summary, motivation, key changes, risks, and an explicit "where to start reading" section. Matches the repo's PR template if present. Never enumerates commits, never mentions tooling.
 - **`address-review`** — works the *other* side of a PR: reads the review comments off the current branch's PR (or ones you paste in), judges each as a defect, suggestion, opinion, or question, fixes what's valid as repo-style commits, and replies in-thread to every actionable comment — citing the fixing commit's short SHA as a bare, auto-linking hash. Pushes back with reasoning instead of caving on wrong suggestions; never silently drops a comment; leaves thread-resolving to the reviewer.
+- **`grind-issues`** — unattended mode for the issue backlog: surveys every open GitHub issue, picks an order, implements them one by one and opens a ready-for-review PR per unit of work (stacked only where one change needs another). PRs that fully resolve an issue close it, partial ones only mention it. Issues that can't be implemented meaningfully get a comment; new findings are filed and worked later.
+- **`grind-prs`** — the PR counterpart: takes every open PR (Dependabot included, release PRs and drafts excluded), resolves conflicts, addresses review findings from humans and bots, pushes, replies, then arms auto-merge or merges — one PR at a time, never cascading conflict resolution through a stack.
 
 Built and validated with [`skill-creator`](https://github.com/anthropics/claude-code/tree/main/plugins/skill-creator).
 
@@ -21,6 +23,12 @@ commit-skills/
 ├── address-review/
 │   ├── SKILL.md
 │   └── references/   # github comment APIs, triage taxonomy + reply cookbook
+├── grind-issues/
+│   ├── SKILL.md
+│   └── references/   # unattended-work rules, issue linking (close vs. mention)
+├── grind-prs/
+│   ├── SKILL.md
+│   └── references/   # unattended-work rules, merge order, stacks, conflicts
 └── fixtures/         # reproducible git-repo scenarios used by evals
 ```
 
@@ -35,6 +43,8 @@ mkdir -p ~/.claude/skills
 ln -s "$(pwd)/commit"         ~/.claude/skills/commit
 ln -s "$(pwd)/pr"             ~/.claude/skills/pr
 ln -s "$(pwd)/address-review" ~/.claude/skills/address-review
+ln -s "$(pwd)/grind-issues"   ~/.claude/skills/grind-issues
+ln -s "$(pwd)/grind-prs"      ~/.claude/skills/grind-prs
 ```
 
 Restart Claude Code (or run `/reload-plugins` if loaded via plugin) to pick them up.
@@ -46,6 +56,8 @@ cd commit-skills
 python3 -m scripts.package_skill commit          # produces commit.skill
 python3 -m scripts.package_skill pr              # produces pr.skill
 python3 -m scripts.package_skill address-review  # produces address-review.skill
+python3 -m scripts.package_skill grind-issues    # produces grind-issues.skill
+python3 -m scripts.package_skill grind-prs       # produces grind-prs.skill
 ```
 
 The packaging script lives in the `skill-creator` plugin (`~/.claude/plugins/.../skill-creator/scripts/`). Adjust the invocation to your local path.
@@ -61,6 +73,8 @@ mkdir -p /path/to/repo/.claude/skills
 cp -r commit         /path/to/repo/.claude/skills/
 cp -r pr             /path/to/repo/.claude/skills/
 cp -r address-review /path/to/repo/.claude/skills/
+cp -r grind-issues   /path/to/repo/.claude/skills/
+cp -r grind-prs      /path/to/repo/.claude/skills/
 ```
 
 Commit the result if the repo opts into per-project skills.
@@ -80,17 +94,23 @@ The skills auto-trigger on natural-language requests. Examples:
 | "fix the review comments on my PR" | `address-review` |
 | "go through the reviewer's feedback and reply in the threads" | `address-review` |
 | "address the requested changes on #418, cite the fix commits" | `address-review` |
+| "grind through all the open issues, I'm out for the afternoon" | `grind-issues` |
+| "implement every open ticket, one PR each, skip what makes no sense" | `grind-issues` |
+| "get all the open PRs merged while I'm away" | `grind-prs` |
+| "work off the PR queue: fix conflicts and review comments, then merge" | `grind-prs` |
 
-The skills also respond to slash commands: `/commit`, `/pr`, and `/address-review`.
+The skills also respond to slash commands: `/commit`, `/pr`, `/address-review`, `/grind-issues`, and `/grind-prs`.
 
 ## How they work, briefly
 
-The skills follow the same shape:
+The three single-step skills follow the same shape:
 
 1. **Look at the actual state.** `git status`, `git log`, `git diff`, branch name—nothing is guessed. `address-review` adds the PR's review comments (`gh api` across inline threads, review summaries, and conversation comments).
 2. **Detect the repo's style.** Conventional Commits vs. plain imperative vs. gitmoji (ticket IDs always go in a `Refs:` footer, never the subject); for PRs, the `.github/pull_request_template.md` if present. `address-review` reuses the same commit-style detection for its fix commits.
 3. **Apply judgment.** Group commits by intent (a Taskfile alongside a benchmark is one commit; alongside an unrelated API change it's two). For PRs, lead with what a reviewer needs to know. For reviews, triage each comment into fix-and-reply vs. reply-only—and never silently drop one.
 4. **Confirm, then execute.** The `commit` skill stages and commits per group. The `pr` skill emits the title + body as text and optionally runs `gh pr create`. The `address-review` skill shows a plan, then (on your go-ahead) pushes and posts in-thread replies citing the fix SHAs—push first, so the bare SHA auto-links.
+
+The two `grind-*` skills sit on top of these and drop step 4: invoking them *is* the go-ahead. They run unattended, use `commit`, `pr` and `address-review` for the individual steps when those are installed, open PRs ready for review, keep a ledger of the decisions they made and the questions only you can answer, bound their CPU, memory and disk use, and clean up worktrees and background work. Ideas you drop in while they run are filed as issues and picked up in queue order. Merges always happen in the top-level session, never in a subagent.
 
 Each skill has a `references/` directory with the details:
 

@@ -1,0 +1,22 @@
+[
+  {"query": "/grind-prs", "should_trigger": true},
+  {"query": "grind through the open PRs and get them merged, i'm away until tonight", "should_trigger": true},
+  {"query": "land everything that's open in this repo: fix conflicts, deal with the copilot comments, merge. skip the release-plz one", "should_trigger": true},
+  {"query": "work off the pull request queue one by one — resolve review findings, push, reply, set auto-merge, next", "should_trigger": true},
+  {"query": "we have 14 open PRs including a pile of dependabot bumps. get them all in, in whatever order causes the fewest conflicts", "should_trigger": true},
+  {"query": "clean up the open PRs for me while i'm out, don't ask, just keep going", "should_trigger": true},
+  {"query": "merge the whole stack of PRs i opened yesterday plus the rest of the queue, and don't rebase the entire stack every time", "should_trigger": true},
+  {"query": "babysit all open pull requests until they are merged", "should_trigger": true},
+  {"query": "the issues are done, now grind the PRs that came out of it", "should_trigger": true},
+  {"query": "go through every open PR, address what the reviewers and bots said and merge them", "should_trigger": true},
+  {"query": "fix the review comments on my PR", "should_trigger": false},
+  {"query": "merge PR 481 into main, squash the commits", "should_trigger": false},
+  {"query": "open a PR for this branch against develop", "should_trigger": false},
+  {"query": "review PR #77 and tell me if it is safe to merge", "should_trigger": false},
+  {"query": "list all open PRs and who is assigned to review them", "should_trigger": false},
+  {"query": "work through all the open issues and open a PR for each", "should_trigger": false},
+  {"query": "rebase my feature branch onto main and resolve the conflicts", "should_trigger": false},
+  {"query": "the CI on PR #842 is failing on the linter stage, can you see what's wrong", "should_trigger": false},
+  {"query": "prepare the release PR for 1.4.0", "should_trigger": false},
+  {"query": "close PR 314 with a comment that we are not going to take it", "should_trigger": false}
+]
