@@ -132,10 +132,10 @@ A **spike** replaces *Requirements* with:
 
 ## Creating and linking
 
-Order matters, because links need issue numbers:
+File only after the confirmation in the skill's step 7. Order matters, because links need issue numbers:
 
 1. **Labels**, as above.
-2. **Search for duplicates** before each creation: `gh issue list --state all --search "<key terms>"`. An existing issue is linked or extended with a comment, not duplicated.
+2. **Search for duplicates** before each creation: `gh issue list --state all --search "<key terms>"`. An existing open issue is linked or extended with a comment, not duplicated. A closed one that covers the idea is referenced, with a sentence on why the idea is raised again.
 3. **All epics**, in order, without dependencies yet. Note each number.
 4. **Issues**, epic by epic, each attached to its epic as it is created:
 

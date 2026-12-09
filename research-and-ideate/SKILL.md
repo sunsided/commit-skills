@@ -5,7 +5,7 @@ description: >-
 disable-model-invocation: true
 argument-hint: "<topic, direction or question to research>"
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # research-and-ideate
@@ -24,11 +24,11 @@ It is started by the user, by name, and by nothing else. Not by another skill, n
 
 The other direction holds too: this skill files the backlog and stops. It does not start `grind-issues`, does not implement anything, opens no PRs. The user's chain is theirs to run: *research-and-ideate*, then *grind-issues* (which uses *grind-prs*, *commit*, *pr* and *address-review* on its way).
 
-Invoking the skill is the go-ahead for creating the issues; don't ask again before filing them. If the prompt says "dry run", "outline only" or similar, stop after presenting the backlog and file nothing.
+Invoking the skill is the go-ahead for the research. Filing the issues is confirmed once more, after the backlog outline is on the table (step 7), unless the invocation already settled it.
 
 ## Work order
 
-1. **Ground.** Read the repo: what it is, what it does, what it deliberately isn't, what is already planned (open and closed issues, existing epics, roadmap). Check that issues can be created here (`gh repo view --json hasIssuesEnabled,viewerPermission`). Write the position statement: what the project is today and what the prompt asks to explore. See `references/research.md`.
+1. **Ground.** Read the repo: what it is, what it does, what it deliberately isn't. Then read its history on GitHub, if it has one: open and closed issues, open, merged and rejected PRs, existing epics, a roadmap. They show what is planned, what was already tried, what was turned down and why, and what users keep asking for. Check that issues can be created here (`gh repo view --json hasIssuesEnabled,viewerPermission`). Write the position statement: what the project is today and what the prompt asks to explore. See `references/research.md`.
 
 2. **Plan the threads.** Split the topic into independent research threads (landscape, research literature, standards, users, engineering practice, adjacent fields), each with a handful of concrete questions. Tell the user the threads in a few lines, then start.
 
@@ -45,9 +45,19 @@ Invoking the skill is the go-ahead for creating the issues; don't ask again befo
    - Future items, as issues or whole epics, for what is worth doing later.
    - Dependencies between issues and between epics.
 
-   Present the outline: epics with one line each and their issue titles. Then go on to filing, unless this is a dry run.
+   Present the outline: epics with one line each and their issue titles, with the counts (epics, issues, spikes, future items).
 
-7. **File it.** Labels first, then all epics, then the issues attached to their epic as sub-issues, then the dependency links, then the cross-references in the bodies. Search for duplicates before each creation. Commands and order are in `references/backlog.md`.
+7. **Confirm, then file.** Creating dozens of public issues is the one step that is hard to take back, so ask before it with **one `AskUserQuestion` call**, never a plain-text "shall I file these?":
+
+   - **Question:** "File this backlog as N epics and M issues on <owner>/<repo>?" (real numbers).
+   - **Options, in this order:**
+     1. `Yes, file it (Recommended)`
+     2. `Stop here` — file nothing; the outline and the findings stay in the conversation.
+   - The tool adds a free-text "Other" option automatically; treat a reply there as changes to the backlog (drop an epic, merge two, rename, add something, file only part). Apply them, show the revised outline, and ask again.
+
+   Skip the question only when the invocation was already explicit: "…and file the issues", "file everything without asking", "unattended" mean file; "dry run", "outline only", "don't create issues" mean stop after the outline. If `AskUserQuestion` isn't available, ask the same thing in plain text.
+
+   Then file: labels first, then all epics, then the issues attached to their epic as sub-issues, then the dependency links, then the cross-references in the bodies. Search for duplicates before each creation. Commands and order are in `references/backlog.md`.
 
 8. **Verify and report.** Check that every issue has its parent and every stated dependency is a real link. Clean up downloaded papers and temp files. Then report: the position in a few sentences, the epics with links and issue counts, the spikes (they are the open questions), what was deliberately left out, and anything that couldn't be verified. Mention that `grind-issues` can take it from here; don't start it.
 
